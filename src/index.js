@@ -21,7 +21,8 @@ const app = express();
 
 
 
-app.use(cors({ origin: 'http://localhost:5173' })); // Vite dev server
+// app.use(cors({ origin: 'http://localhost:5173' })); // Vite dev server
+app.use(cors({ origin: 'https://ml-jobe-1.onrender.com' })); // Vite dev server
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
