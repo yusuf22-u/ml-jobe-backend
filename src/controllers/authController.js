@@ -43,7 +43,20 @@ export async function login(req, res) {
     res.status(500).json({ message: 'Server error' });
   }
 }
-
-export async function me(req, res) {
-  res.json({ user: req.user });
+export async function me(req, res, next) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT u.username, u.role, e.emp_id, e.first_name, e.last_name
+       FROM user u JOIN employee e ON e.emp_id = u.emp_id
+       WHERE u.user_id = ?`,
+      [req.user.userId]
+    );
+    const u = rows[0];
+    if (!u) return res.status(401).json({ message: 'Your account is no longer active' });
+    res.json({
+      user: { empId: u.emp_id, username: u.username, role: u.role, name: `${u.first_name} ${u.last_name}` },
+    });
+  } catch (err) {
+    next(err);
+  }
 }
