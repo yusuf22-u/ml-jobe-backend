@@ -42,7 +42,11 @@ app.use(helmet({
     directives: { upgradeInsecureRequests: null },
   },
 }));
-if (!isProd) app.use(cors({ origin: 'https://ml-jobe-1.onrender.com' }));
+const allowed = (process.env.CLIENT_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
+app.use(cors({
+  origin: isProd ? allowed : 'http://localhost:5173',
+  exposedHeaders: ['Content-Disposition'], // lets the CSV download read its filename
+}));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', apiLimiter);
 
